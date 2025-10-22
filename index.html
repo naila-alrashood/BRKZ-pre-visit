@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BRKZ Pre-Visit Report</title>
+    <!-- Optimized Tailwind Load (No change needed, but confirms robust standard practice) --><script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the chart */
+        .chart-bar {
+            transition: height 0.5s ease-in-out;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'rzm-primary': '#0052cc',
+                        'brkz-green': '#34a853',
+                        'brkz-red': '#ea4335',
+                        'brkz-blue': '#4285f4',
+                    }
+                }
+            }
+        }
+
+        // Data for the chart visualization - UPDATED WITH ALL MONTHLY DATA
+        const revenueData = [
+            { period: 'Jan 2025', value: 5.8, change: 73 },
+            { period: 'Feb 2025', value: 4.1, change: -30 },
+            { period: 'Mar 2025', value: 5.4, change: 31 },
+            { period: 'Apr 2025', value: 2.2, change: -58 },
+            { period: 'Jun 2025', value: 2.4, change: -40 }, // Assuming May data is missing or negligible change, using June's MoM from previous month's available data (April)
+            { period: 'Jul 2025', value: 4.8, change: 65 },
+            { period: 'Aug 2025', value: 4.4, change: -8 }, // Assuming this 4.4M is August's RRR, and the 8% drop is MoM from July.
+        ];
+
+        // Function to render the revenue trend chart
+        function renderRevenueChart() {
+            const chartContainer = document.getElementById('revenueChart');
+            if (!chartContainer) return;
+
+            const maxValue = Math.max(...revenueData.map(d => d.value));
+
+            chartContainer.innerHTML = ''; // Clear existing content
+
+            revenueData.forEach(item => {
+                const heightPercentage = (item.value / maxValue) * 80; // Scale to 80% height max
+                const color = item.change > 0 ? 'bg-brkz-green' : (item.change < 0 ? 'bg-brkz-red' : 'bg-brkz-blue');
+                
+                // Determine the correct change percentage to display (MoM change relative to its previous month in the array)
+                let calculatedChange = item.change;
+                let displayColor = calculatedChange >= 0 ? 'text-brkz-green' : 'text-brkz-red';
+                
+                // Custom logic for displaying MoM change percentage
+                let changeDisplay = '';
+                if (item.period === 'Jan 2025') {
+                    changeDisplay = `<div class="text-xs font-bold mt-1 text-brkz-green">+73%</div>`;
+                } else {
+                    if (!isNaN(calculatedChange) && isFinite(calculatedChange)) {
+                         changeDisplay = `<div class="text-xs font-bold mt-1 ${displayColor}">${calculatedChange >= 0 ? '+' : ''}${Math.round(calculatedChange)}%</div>`;
+                    }
+                }
+
+
+                const barHtml = `
+                    <div class="flex flex-col items-center justify-end h-full">
+                        <div class="text-xs font-semibold mb-1">\$${item.value}M</div>
+                        <div class="chart-bar w-8 md:w-10 rounded-t-lg shadow-md ${color} transform hover:scale-105 transition-all duration-300" 
+                             style="height: ${heightPercentage}%;">
+                        </div>
+                        <div class="text-xs mt-2 text-gray-600 font-medium">${item.period.substring(0, 3)}</div>
+                        ${changeDisplay}
+                    </div>
+                `;
+                chartContainer.innerHTML += barHtml;
+            });
+        }
+
+        // Run the chart render function when the window loads
+        window.onload = renderRevenueChart;
+    </script>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Header and Overview --><header class="mb-8">
+        <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 mb-2">BRKZ Pre-Visit Report</h1>
+        
+        <div class="mt-4 p-4 bg-white rounded-xl shadow-lg border-l-4 border-brkz-blue">
+            <h2 class="text-xl font-bold text-gray-800">Company Overview</h2>
+            <div class="flex flex-wrap text-sm mt-2 space-y-1">
+                <p class="w-full md:w-1/2"><strong class="font-semibold">Vertical:</strong> Construction Tech (Managed B2B Marketplace)</p>
+                <p class="w-full md:w-1/2"><strong class="font-semibold">Vision:</strong> Digitize &approx; <strong>$75B KSA construction supply chain</strong>.</p>
+                <p class="w-full md:w-1/2"><strong class="font-semibold">HQ:</strong> Riyadh, KSA (Cayman HoldCo)</p>
+                <p class="w-full md:w-1/2"><strong class="font-semibold">Founder:</strong> Ibrahim Manna (ex-Careem MD)</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- RZM Investment and Valuation Summary --><section class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">RZM Investment & Valuation Summary</h2>
+
+        <!-- Key RZM Metrics Cards --><div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+
+            <!-- Card 1: Total Deployed --><div class="bg-white p-5 rounded-xl shadow-md border-t-4 border-rzm-primary">
+                <p class="text-sm text-gray-500 font-medium">RZM Total Deployed Capital</p>
+                <p class="text-3xl font-extrabold text-rzm-primary mt-1">$0.82 M</p>
+                <p class="text-xs text-gray-400">Series A (2023) + Follow-On (Oct 2024)</p>
+            </div>
+
+            <!-- Card 2: Current Market Value --><div class="bg-white p-5 rounded-xl shadow-md border-t-4 border-brkz-green">
+                <p class="text-sm text-gray-500 font-medium">RZM Current Market Value</p>
+                <p class="text-3xl font-extrabold text-brkz-green mt-1">&approx; $0.95 M</p>
+                <p class="text-xs text-gray-400">Based on $51.1M Post-Money</p>
+            </div>
+
+            <!-- Card 3: Current MOIC --><div class="bg-white p-5 rounded-xl shadow-md border-t-4 border-brkz-green">
+                <p class="text-sm text-gray-500 font-medium">RZM Current MOIC</p>
+                <p class="text-3xl font-extrabold text-brkz-green mt-1">1.16&times;</p>
+                <p class="text-xs text-gray-400">Mark-to-market performance</p>
+            </div>
+            
+            <!-- Card 4: Latest Valuation --><div class="bg-white p-5 rounded-xl shadow-md border-t-4 border-brkz-blue">
+                <p class="text-sm text-gray-500 font-medium">Latest Post-Money Valuation</p>
+                <p class="text-3xl font-extrabold text-brkz-blue mt-1">$51.1 M</p>
+                <p class="text-xs text-gray-400">Series A Follow-On Round</p>
+            </div>
+        </div>
+
+        <!-- Valuation Table with RZM detail --><div class="bg-white p-5 rounded-xl shadow-md">
+            <h3 class="text-lg font-semibold text-gray-800 mb-3">Series A Valuation</h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Round / Tranche</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pre-Money Valuation</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deal Size</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Our Participation</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr class="bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">Series A (Initial)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">$27 M</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">$8 M</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-rzm-primary">$0.62 M</td>
+                        </tr>
+                        <tr class="bg-blue-50">
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-brkz-blue">Series A Follow-On (2024)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-brkz-blue">$42 M</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-brkz-blue">$9.1 M (total)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-bold text-rzm-primary">$0.20 M</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Financial Progress and Health Scorecard --><section class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-1">Financial Progress</h2>
+        <p class="text-sm text-gray-600 italic mb-4">Note: All charts and metrics presented below are derived from BRKZ's monthly reporting as of <strong>August 2025</strong>.</p>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Column: Revenue Trend Chart (Visualization) --><div class="lg:col-span-2 bg-white p-5 rounded-xl shadow-md">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">Net Revenue Run Rate (2025)</h3>
+                
+                <div class="h-64 flex justify-around items-end pt-4" id="revenueChart">
+                    <!-- Chart bars rendered by JavaScript --></div>
+
+                <!-- NEW JUSTIFICATION NOTE --><div class="mt-6 border-t pt-4 text-sm text-gray-700 space-y-1">
+                    <p><strong>April Drop (-58% MoM):</strong> Due to Ramadan recovery delay, cash squeeze, and tighter credit policy.</p>
+                    <p><strong>June Drop (-40% MoM):</strong> Primarily attributed to the Eid holiday impact on productivity.</p>
+                </div>
+            </div>
+
+            <!-- Right Column: Key Financial Highlights --><div class="lg:col-span-1 bg-white p-5 rounded-xl shadow-md flex flex-col justify-between">
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">2025 YTD Key Metrics</h3>
+                <div class="space-y-4">
+                    <div class="border-b pb-2">
+                        <p class="text-sm text-gray-600">Aug Take Rate</p>
+                        <p class="text-2xl font-extrabold text-brkz-blue">15.5%</p>
+                        <p class="text-xs text-gray-500 italic">(+1pp MoM)</p>
+                    </div>
+                    <div class="border-b pb-2">
+                        <p class="text-sm text-gray-600">Repeat Customers (of MAUs)</p>
+                        <p class="text-2xl font-extrabold text-brkz-green">73 %</p>
+                    </div>
+                    <div class="border-b pb-2">
+                        <p class="text-sm text-gray-600">Credit Sales Exposure</p>
+                        <p class="text-2xl font-extrabold text-brkz-red">36 %</p>
+                        <p class="text-xs text-gray-500 italic">Led to tighter credit policy in April</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Strategic Roadmap and Action Plan --><section class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">Strategic Roadmap & RZM Action Plan</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Strategic Roadmap --><div class="bg-white p-5 rounded-xl shadow-md">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3 flex items-center">
+                    Strategic Roadmap (2025–2027)
+                </h3>
+                <ul class="list-disc ml-5 space-y-2 text-sm text-gray-700">
+                    <li><strong>Product:</strong> Launch electro-mechanical, concrete, and high-margin direct imports (China/India).</li>
+                    <li><strong>Tech/Fintech:</strong> Deploy <strong>AI credit agent</strong> for risk management; embedded working-capital financing.</li>
+                    <li><strong>Geographic Reach:</strong> Phase 2 into <strong>UAE, Egypt, Pakistan</strong> (medium term).</li>
+                </ul>
+            </div>
+            
+            <!-- RZM Action Plan --><div class="bg-white p-5 rounded-xl shadow-md border-l-4 border-brkz-red">
+                <h3 class="text-lg font-semibold text-brkz-red mb-3 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                    Points We Plan to Discuss in the Visit
+                </h3>
+                <ul class="list-disc ml-5 space-y-2 text-sm text-gray-700">
+                    <li><strong>Reporting:</strong> They already share monthly reports, but we’ll discuss the type of information included and highlight what additional details would be more useful for us moving forward.</li>
+                    <li><strong>General Update & Support:</strong> Understand how things are going overall, operations, sales, and team, and explore where we can add support or open doors.</li>
+                    <li><strong>Cash Position:</strong> Review current cash balance, burn rate, and runway to ensure a clear view of their financial position.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Legal and Exit Outlook --><section class="mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b-2 border-gray-200 pb-2">Governance</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Legal --><div class="md:col-span-3 bg-white p-5 rounded-xl shadow-md">
+                <h3 class="text-lg font-semibold text-gray-800 mb-2">Legal & Governance Highlights</h3>
+                <p class="text-sm text-gray-700 mb-2">Investors hold pro-rata, information, and anti-dilution rights.</p>
+                <div class="flex flex-wrap text-xs space-y-1">
+                    <p class="w-full md:w-1/2"><strong class="font-semibold">Board Seats:</strong> 4/5 filled (CEO, BECO, BTV, Class 5 Global).</p>
+                    <p class="w-full md:w-1/2"><strong class="font-semibold">Jurisdiction:</strong> Cayman Islands Law / ICC Arbitration (London).</p>
+                    <p class="w-full"><strong class="font-semibold">Co-Investors:</strong> BECO (Lead), Waed (Aramco), BTV, 9900 Fund, etc.</p>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+</body>
+</html>
